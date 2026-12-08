@@ -1,0 +1,13 @@
+# My local tools and notes (not part of the website)
+.claude/
+notes/
+
+# My mixtape plays from SoundCloud, so the MP3 itself stays off GitHub
+# (it's made of other artists' tracks).
+assets/audio/
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/

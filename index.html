@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stinkbug Games · Art by Tim</title>
+  <meta name="description" content="Stinkbug Games: painted indie-game cards, props, masks, 3D prints and the making of them. Art by Tim, UK.">
+  <meta name="theme-color" content="#3F6E52">
+  <meta property="og:title" content="Stinkbug Games">
+  <meta property="og:description" content="Painted indie-game cards, props, masks, 3D prints and the making of them.">
+  <meta property="og:image" content="assets/work/shop-window-lg.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Spectral:ital,wght@0,300;1,300&family=Syne:wght@800&display=swap">
+  <link rel="preload" as="image" href="assets/work/lori-card.webp">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Runs before anything is drawn: turn on the animations unless the visitor's device asks for reduced motion. -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to the work</a>
+  <!-- One fixed layer over everything: lamp glow, dark corners, grain and scanlines (drawn in CSS). -->
+  <div class="lamplight" aria-hidden="true"></div>
+
+  <main id="top">
+    <!-- ========== Hero: title, intro and the tilting holo card ========== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="lamp-art" viewBox="0 0 320 300" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="bulb" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+          <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".45" stop-color="#0d0f12"/><stop offset="1" stop-color="#050607"/></linearGradient>
+        </defs>
+        <path class="lamp-art__arm" d="M-20 40 110 10 200 120"/>
+        <path class="lamp-art__spring" d="M30 32l10-14 10 14 10-14 10 14 10-14 10 14"/>
+        <ellipse cx="205" cy="182" rx="88" ry="26" fill="url(#bulb)"/>
+        <path d="M120 175c0-62 38-95 85-95s85 33 85 95z" fill="url(#shade)"/>
+        <path d="M150 112c14-16 30-22 48-22" class="lamp-art__shine"/>
+      </svg>
+
+      <div class="hero__text">
+        <h1 id="hero-title" class="hero__title">
+          <span class="line"><span>Stinkbug</span></span>
+          <span class="line line--yellow"><span>Games</span></span>
+        </h1>
+        <p class="hero__lede">Paintings, props and proper messes.</p>
+        <p class="hero__body">I'm Tim. I paint indie-game heroes as trading cards, build props from cardboard, foam and 3D prints, make masks, and film the messy bit in between.</p>
+        <a class="press-start" href="#work">Press start</a>
+        <div class="hero__cta">
+          <a class="btn btn--yellow" href="#work">See the work</a>
+          <a class="btn btn--ghost" href="#follow">Follow along</a>
+        </div>
+      </div>
+
+      <div class="hero__card">
+        <div class="holo" data-holo tabindex="0" role="img" aria-label="Lori, Mama Bear: a painted proxy card. Move your pointer or finger over it to tilt it.">
+          <img src="assets/work/lori-card.webp" width="640" height="896" alt="" fetchpriority="high">
+          <span class="holo__foil" aria-hidden="true"></span>
+          <span class="holo__glare" aria-hidden="true"></span>
+        </div>
+        <p class="tape tape--note">Fan art proxy · not for sale</p>
+      </div>
+    </section>
+
+    <!-- ========== The work: a 3D desk covered in file cards ========== -->
+    <section class="work" id="work" aria-labelledby="work-title">
+      <!-- The title and filters stick to the top of the screen while you browse the desk. -->
+      <div class="work__bar" data-work-bar>
+        <div class="work__head">
+          <h2 id="work-title" class="section-title">On the mat</h2>
+          <p class="work__intro">Tap anything to pick it up.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter the work">
+          <span class="filters__select" aria-hidden="true">Select</span>
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="paint" aria-pressed="false">Cards &amp; paint</button>
+          <button type="button" class="chip" data-filter="3d" aria-pressed="false">3D</button>
+          <button type="button" class="chip" data-filter="wear" aria-pressed="false">Masks &amp; wearables</button>
+          <button type="button" class="chip" data-filter="collab" aria-pressed="false">Client projects</button>
+        </div>
+      </div>
+
+      <!-- .scene is the camera and .table is the desk, tipped back 45 degrees in CSS. -->
+      <div class="scene" data-scene>
+        <div class="table">
+          <!-- Decoration only: my cutting mat and the bits I leave lying around. -->
+          <div class="desk" aria-hidden="true">
+            <div class="mat">
+              <div class="mat__ruler mat__ruler--top" data-ruler="x"></div>
+              <div class="mat__ruler mat__ruler--left" data-ruler="y"></div>
+              <svg class="mat__marks" viewBox="0 0 1000 1300" preserveAspectRatio="xMidYMin meet" focusable="false">
+                <g class="mat__lines">
+                  <path d="M0 0 1000 1000M1000 0 0 1000M500 0v1300M0 0 750 1300M1000 0 250 1300"/>
+                </g>
+                <g class="mat__rings">
+                  <circle cx="380" cy="150" r="18"/><circle cx="380" cy="150" r="9"/>
+                  <circle cx="450" cy="150" r="18"/><circle cx="450" cy="150" r="9"/>
+                  <circle cx="520" cy="150" r="18"/><circle cx="520" cy="150" r="9"/>
+                  <circle cx="590" cy="150" r="18"/><circle cx="590" cy="150" r="9"/>
+                  <circle cx="500" cy="420" r="110"/><circle cx="500" cy="420" r="80"/><circle cx="500" cy="420" r="50"/><circle cx="500" cy="420" r="20"/>
+                  <circle cx="460" cy="760" r="90"/><circle cx="460" cy="760" r="60"/><circle cx="460" cy="760" r="30"/>
+                  <path d="M180 1290a320 320 0 0 1 640 0M300 1290a200 200 0 0 1 400 0M500 1290 290 1090M500 1290 380 1030M500 1290V990M500 1290 620 1030M500 1290 710 1090"/>
+                </g>
+                <g class="mat__arrows">
+                  <path d="M700 230l26-8-8 26zM640 620l26-8-8 26zM330 980l26-8-8 26z"/>
+                </g>
+              </svg>
+              <p class="mat__brand"><b>stinkbug</b> double-sided self-healing cutting mat · please don't cut towards yourself</p>
+            </div>
+            <span class="prop prop--ruler"></span>
+            <span class="prop prop--pencil"></span>
+            <span class="prop prop--knife"></span>
+            <span class="prop prop--print"></span>
+            <span class="prop prop--board prop--board-a"></span>
+            <span class="prop prop--board prop--board-b"></span>
+            <span class="prop prop--note">buy more glue sticks!!</span>
+            <span class="prop prop--pencil prop--pencil-b"></span>
+          </div>
+          <!-- My CD player. It plays my mix from SoundCloud (main.js loads the player on first press). -->
+          <div class="stereo" data-stereo="https://soundcloud.com/xenoboyfriend/warm-is-when-im-w-u">
+            <figure class="stereo__case">
+              <img src="assets/work/mixtape-cover-ps2.webp" width="200" height="200" alt="Mixtape cover: bubbly gold letters over a painted forest with a campfire" loading="lazy" decoding="async">
+              <figcaption><b>warm is when im w u</b><span>a mix by Tim · <a href="https://soundcloud.com/xenoboyfriend/warm-is-when-im-w-u" target="_blank" rel="noopener">on SoundCloud</a></span></figcaption>
+            </figure>
+            <!-- The player stands up off the desk. .stereo__box is a 3D box: the front
+                 is the box itself, and .stereo__top / .stereo__side are folded back in
+                 CSS to give it depth. -->
+            <div class="stereo__player">
+              <span class="stereo__shadow" aria-hidden="true"></span>
+              <div class="stereo__box">
+                <span class="stereo__top" aria-hidden="true"></span>
+                <span class="stereo__side" aria-hidden="true"></span>
+                <div class="stereo__window" data-stereo-toggle aria-hidden="true">
+                  <span class="stereo__disc"></span>
+                  <span class="stereo__glass"></span>
+                </div>
+                <div class="stereo__panel">
+                  <p class="stereo__brand" aria-hidden="true">Stinkbug <span>CD</span></p>
+                  <div class="stereo__screen">
+                    <p class="stereo__lcd" aria-live="off"><span class="stereo__scroll"><span data-stereo-label>warm is when im w u · press play ·&nbsp;</span><span aria-hidden="true">warm is when im w u · press play ·&nbsp;</span></span></p>
+                    <span class="stereo__time" data-stereo-time>--:--</span>
+                  </div>
+                  <button class="stereo__play" type="button" aria-pressed="false" aria-label="Play my mixtape, warm is when im w u" data-stereo-play></button>
+                </div>
+              </div>
+            </div>
+            <span class="stereo__wire" aria-hidden="true"></span>
+          </div>
+          <!--
+            Each <li class="piece"> is one file on the desk. The data- attributes feed the open-file view:
+              data-images  picture names in assets/work (no ending); "video:name" for a clip
+              data-title, data-caption, data-credit, data-story  the text on the paper note
+              data-alts    descriptions for the extra pictures, separated by |
+            See "Adding a piece" in README.md.
+          -->
+          <ul class="pieces" role="list">
+        <li class="piece" data-cat="paint">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="lori-card lori-painting lori-impasto" data-title="Lori, Mama Bear" data-caption="Digital oil, framed as a Magic-style proxy card. Fan art, so never for sale." data-credit="">
+            <span class="piece__tab" aria-hidden="true">Cards &amp; paint</span>
+            <img src="assets/work/lori-card-ps2.webp" width="240" height="336" alt="Painted trading card of Lori in a cap and sunglasses, arm raised, in a pink and orange frame" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+2</span>
+            <span class="piece__label"><span class="piece__title">Lori, Mama Bear</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="3d">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="shop-window" data-title="The Stinkbug shop window" data-caption="Blender scene. Lori on display in a little neon shop." data-credit="">
+            <span class="piece__tab" aria-hidden="true">3D</span>
+            <img src="assets/work/shop-window-ps2.webp" width="240" height="300" alt="3D render of a neon shop window with the Lori card on display" loading="lazy" decoding="async">
+            <span class="piece__label"><span class="piece__title">The Stinkbug shop window</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="paint">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="utterance-mouth utterance-sketch-1 utterance-sketch-2 utterance-sketch-3 utterance-sketch-4" data-alts="Sketchbook spread: graphite studies of arches, stairs and armour|Sketchbook spread: a coloured stone archway|Sketchbook spread: graphite drawings of a ribbed tunnel|Sketchbook spread: a tunnel drawn in graphite beside a red painted passage" data-title="utterance" data-caption="Graphite sketch and airbrush." data-story="A city built over a river nobody remembers is there. The Bryggen covered the water generations ago and kept the taboos without the reasons; the Vërdane arrived and added stone, height, and a god who sees through the eyes of her clergy. Then the tide came up through the floorboards and for a few days everyone remembered something they were never told. In the weeks after, so many turned their instruments inward, and the silence has been getting louder ever since. Now the cathedrals echo, the bridges creak in a register those left cannot stop hearing, and below the floor of the world the tides ebb, not knowing any of it happened. Everybody is standing on something they mistook for ground." data-credit="Game design, world building and very mixed media">
+            <span class="piece__tab" aria-hidden="true">Cards &amp; paint</span>
+            <img src="assets/work/utterance-mouth-ps2.webp" width="240" height="300" alt="Airbrushed close-up of an open mouth, teeth and tongue" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+4</span>
+            <span class="piece__label"><span class="piece__title">utterance</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="collab">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="ap-nguyen-render video:ap-board ap-nguyen-warehouse ap-nguyen-cave ap-nguyen-faces ap-nguyen-rock ap-nguyen-rockface ap-nguyen-skylight" data-alts="Animated departure board: delays and cancellations, with hidden words flickering through|Life-size cutouts of the uniformed figure lined up in a warehouse|A blue departure-board screen set into a rough grey rock|Close-up of two cutout heads with pink hair flowers|The departure-board screen glowing in a dark, mossy rock|Side view of the blue screen set into the concrete-coated rock|Looking up through a gap in the rock at the sky" data-title="Means of Production" data-caption="3D modelling, animation, character design." data-story="Life-size cutouts of a character I modelled, standing to attention in the warehouse, and a departure board set into the rock, where a hidden message slips through the delays." data-credit="For AP Nguyen">
+            <span class="piece__tab" aria-hidden="true">Client project</span>
+            <img src="assets/work/ap-nguyen-render-ps2.webp" width="240" height="455" alt="3D render of a figure in a beige uniform and silk scarf" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+7</span>
+            <span class="piece__label"><span class="piece__title">Means of Production</span><span class="piece__credit">For AP Nguyen</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="collab">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="mandinga-toucan mandinga-pansies mandinga-skeletons mandinga-parade" data-alts="Performers in giant pansy headpieces carrying a silk-painted pansy banner along the seafront|Dancers in skeleton body paint and spiky green and yellow headdresses, with bunches of balloons|The pansy troupe weaving through the Brighton Pride crowd by the pier" data-title="Toucan headpiece" data-caption="Foam heat sculpting." data-credit="For Mandinga Arts">
+            <span class="piece__tab" aria-hidden="true">Client project</span>
+            <img src="assets/work/mandinga-toucan-ps2.webp" width="240" height="300" alt="Performer in a giant toucan headpiece with a yellow beak and feather crest" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+3</span>
+            <span class="piece__label"><span class="piece__title">Toucan headpiece</span><span class="piece__credit">For Mandinga Arts</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="collab">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="zongbo-heroes youtube:xYeSVvyGrAQ zongbo-hero-1 zongbo-hero-2 zongbo-hero-3 zongbo-hero-4 zongbo-lineup" data-alts="The Climate Heroes animation|Render of a pink-haired hero in a black and white tracksuit among red flowers and creatures|Render of a pale beaked hero on a throne of tropical plants and swords|Render of a hero in a red and white suit and sunglasses, enthroned among palms|Render of a green hero in a yellow cape surrounded by creatures and purple flowers|Line drawings of the whole cast of heroes, each with notes, on black" data-title="Climate Heroes" data-caption="Data analysis, character design and modelling, animation." data-credit="For Zongbo Jiang">
+            <span class="piece__tab" aria-hidden="true">Client project</span>
+            <img src="assets/work/zongbo-heroes-ps2.webp" width="240" height="361" alt="Huge printed painting of a green figure in a yellow suit in a gallery" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+6</span>
+            <span class="piece__label"><span class="piece__title">Climate Heroes</span><span class="piece__credit">For Zongbo Jiang</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="paint">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="twink-wizard blood-orc frogman" data-title="A Wizard Twink, a Bearish Blood Orc and a Loveland Frogman" data-caption="Freehand airbrush paintings. Character design." data-credit="">
+            <span class="piece__tab" aria-hidden="true">Cards &amp; paint</span>
+            <img src="assets/work/twink-wizard-ps2.webp" width="240" height="341" alt="Airbrush portrait of a pale wizard in a pointed hat and round glasses" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+2</span>
+            <span class="piece__label"><span class="piece__title">A Wizard Twink, a Bearish Blood Orc and a Loveland Frogman</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="collab">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="goshka-monkey goshka-space-time goshka-coming goshka-coming-close goshka-flying goshka-gallery goshka-banner goshka-belvedere" data-alts="The furry monkey suit holding up a sign reading SPACE &amp; TIME FOR ALL|A white furry figure holding a banner asking AM I COMING OR GOING?|Close-up of the white figure and its banner|A headless furry figure beside a pink-lettered banner: I COULD HAVE GONE ON FLYING FOREVER|The same banner held up in the gallery, with the furry figure sitting beside it|The pink-lettered banner hanging from a gallery balcony|A striped pod floating on the lake in front of a grand palace" data-title="Go No Go" data-caption="Mixed media fabrication, sewing, rubber." data-credit="For Goshka Macuga">
+            <span class="piece__tab" aria-hidden="true">Client project</span>
+            <img src="assets/work/goshka-monkey-ps2.webp" width="240" height="361" alt="Close-up of a furry monkey costume face with a long rubber nose" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+7</span>
+            <span class="piece__label"><span class="piece__title">Go No Go</span><span class="piece__credit">For Goshka Macuga</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="paint">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="birdo" data-title="Birdo in the backrooms" data-caption="Airbrush." data-credit="">
+            <span class="piece__tab" aria-hidden="true">Cards &amp; paint</span>
+            <img src="assets/work/birdo-ps2.webp" width="240" height="170" alt="Pink Birdo figure standing in an empty yellow corridor" loading="lazy" decoding="async">
+            <span class="piece__label"><span class="piece__title">Birdo in the backrooms</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="wear">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="foam-headpieces" data-title="Some hats!" data-caption="Foam manipulation, airbrush, appliqué and beads." data-credit="">
+            <span class="piece__tab" aria-hidden="true">Wearables</span>
+            <img src="assets/work/foam-headpieces-ps2.webp" width="240" height="360" alt="Two blue airbrushed foam headpieces covered in beads" loading="lazy" decoding="async">
+            <span class="piece__label"><span class="piece__title">Some hats!</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="collab">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="newkino-lumi youtube:_mVBISuvDSA newkino-projector newkino-lens newkino-camera" data-alts="The LUMI film by NewKino|A projector beam shining out of a dark blue lens|Close-up render of a silver camera lens barrel|A boxy camera on the glowing white stage" data-title="Introducing Lumi" data-caption="3D modelling, shading, animation." data-credit="For NewKino">
+            <span class="piece__tab" aria-hidden="true">Client project</span>
+            <img src="assets/work/newkino-lumi-ps2.webp" width="240" height="134" alt="3D render of a small robot character on a glowing stage" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+4</span>
+            <span class="piece__label"><span class="piece__title">Introducing Lumi</span><span class="piece__credit">For NewKino</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="wear">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="feather-mask" data-title="Feathered headpiece" data-caption="Trim, jewels, appliqué and a lot of feathers." data-credit="">
+            <span class="piece__tab" aria-hidden="true">Wearables</span>
+            <img src="assets/work/feather-mask-ps2.webp" width="240" height="360" alt="Headpiece with pink, blue and orange feathers and gold trim" loading="lazy" decoding="async">
+            <span class="piece__label"><span class="piece__title">Feathered headpiece</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="3d">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="tentacle-pot tentacle-lamp" data-title="Reign Anemone" data-caption="A creature lamp. Modelled in Blender first, then printed, painted and lit." data-credit="">
+            <span class="piece__tab" aria-hidden="true">3D</span>
+            <img src="assets/work/tentacle-pot-ps2.webp" width="240" height="135" alt="3D render of a tentacled creature pot on a purple background" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+1</span>
+            <span class="piece__label"><span class="piece__title">Reign Anemone</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="wear">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="clown-mask" data-title="Clown mask" data-caption="Papier-mâché, made for Halloween." data-credit="">
+            <span class="piece__tab" aria-hidden="true">Wearables</span>
+            <img src="assets/work/clown-mask-ps2.webp" width="240" height="360" alt="Papier-mâché clown mask with big red nose and cheeks" loading="lazy" decoding="async">
+            <span class="piece__label"><span class="piece__title">Clown mask</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="collab">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="meystyle-led meystyle-strip meystyle-stars-dark meystyle-stars-light meystyle-lamp meystyle-sun" data-alts="A hand holding a glowing strip of LED wallpaper in the dark|Wallpaper roll sparkling with tiny lights like a night sky|Pale wallpaper dotted with warm points of light|A brass floor lamp against starry wallpaper in a calm beige room|A round gold panel studded with lights above a wooden shelf" data-title="LED Wallpaper" data-caption="Couture hand-craft techniques, electrics." data-credit="For Meystyle">
+            <span class="piece__tab" aria-hidden="true">Client project</span>
+            <img src="assets/work/meystyle-led-ps2.webp" width="240" height="180" alt="Wallpaper studded with tiny glowing LEDs" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+5</span>
+            <span class="piece__label"><span class="piece__title">LED Wallpaper</span><span class="piece__credit">For Meystyle</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="3d">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="cave city" data-title="Procedural cave and city" data-caption="Quick scene prototyping and lighting with procedural modelling in Blender." data-credit="">
+            <span class="piece__tab" aria-hidden="true">3D</span>
+            <img src="assets/work/cave-ps2.webp" width="240" height="135" alt="3D render of a cave mouth opening onto a sunset" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+1</span>
+            <span class="piece__label"><span class="piece__title">Procedural cave and city</span></span>
+          </button>
+        </li>
+        <li class="piece" data-cat="3d">
+          <span class="piece__shadow" aria-hidden="true"></span>
+          <button class="piece__btn" type="button" data-images="doritopers turtle" data-title="Harold and Dorito" data-caption="3D modelling and character design study." data-credit="Mushroom guy character by @okaytattoos">
+            <span class="piece__tab" aria-hidden="true">3D</span>
+            <img src="assets/work/doritopers-ps2.webp" width="240" height="240" alt="3D render of a mushroom-capped character with glowing stars" loading="lazy" decoding="async"><span class="piece__more" aria-hidden="true">+1</span>
+            <span class="piece__label"><span class="piece__title">Harold and Dorito</span><span class="piece__credit">Mushroom guy character by @okaytattoos</span></span>
+          </button>
+        </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Follow and commissions ========== -->
+    <section class="follow" id="follow" aria-labelledby="follow-title">
+      <h2 id="follow-title" class="section-title">Want one? Follow along.</h2>
+      <p class="follow__text">I make props, masks, headpieces and painted pieces to order. Say hi, send a sketch, or just come and watch.</p>
+      <!-- TODO: my Instagram, TikTok and stream links go here (data-todo shows "Link coming soon" until then). -->
+      <ul class="follow__links" role="list">
+        <li><a class="btn btn--yellow" href="#" data-todo>Instagram</a></li>
+        <li><a class="btn btn--yellow" href="#" data-todo>TikTok</a></li>
+        <li><a class="btn btn--ghost" href="#" data-todo>Live streams</a></li>
+        <li><a class="btn btn--ghost" href="mailto:timothy.e.martian@gmail.com?subject=Commission%20enquiry">Ask about a commission</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Stinkbug Games. Made by hand, on a cutting mat.</p>
+    <p class="foot__small">Magic-style proxy cards are fan art and are never for sale. Client projects are shown with thanks to the artists and studios credited.</p>
+  </footer>
+
+  <!-- The open-file view. It starts empty; main.js fills it each time a file is opened. -->
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="spill" data-spill>
+      <article class="spill__item spill__note">
+        <p class="spill__tab"></p>
+        <h2 class="viewer__title" id="viewer-title"></h2>
+        <p class="viewer__text"></p>
+        <p class="viewer__story"></p>
+        <p class="viewer__credit"></p>
+      </article>
+    </div>
+    <div class="zoom" data-zoom hidden></div>
+    <button type="button" class="viewer__close" data-close aria-label="Put it back">×</button>
+    <button type="button" class="viewer__nav viewer__nav--prev" data-step="-1" aria-label="Previous file">‹</button>
+    <button type="button" class="viewer__nav viewer__nav--next" data-step="1" aria-label="Next file">›</button>
+  </dialog>
+</body>
+</html>

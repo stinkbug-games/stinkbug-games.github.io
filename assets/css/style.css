@@ -1,0 +1,854 @@
+/* Stinkbug Games: my desk late at night, rendered like a PS2 game.
+   One warm work lamp, blue dusk from the window, a grubby cutting mat on a pine desk.
+
+   Contents
+     Variables and basics       colours, fonts and spacing used everywhere
+     The room and lamplight     background and the full-screen light/grain layer
+     Shared bits and hero       buttons, tape labels, the holo card
+     The desk in 3D             camera, table, cutting mat, props, CD player
+     The files                  the cards on the desk, their tabs and shadows
+     Entrances                  drop-in and slide-up animations
+     Follow and footer
+     Viewer                     the open-file view and the enlarged picture
+     Calm mode                  everything still for reduced-motion users
+
+   Class names follow a simple pattern: .block, .block__part and .block--variant
+   (for example .piece, .piece__tab and .prop--pencil). */
+
+:root {
+  --mat: #2c6a4b;
+  --mat-dark: #1f4d36;
+  --yellow: #FFD23F;
+  --white: #FFFFFF;
+  --paper: #f3ecdb;
+  --ink: #111111;
+  --room: #0c0f14;
+  --dusk: #1b2742;
+  --text: #f4efe2;
+
+  --f-title: "Syne", "Arial Black", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-quiet: "Spectral", Georgia, serif;
+
+  --cell: 24px;
+  --pad: clamp(16px, 4vw, 48px);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --hard-shadow: 3px 3px 0 #000;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--room);
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* The room: blue dusk at the top, dark below */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(120% 60% at 70% -10%, rgba(70, 100, 160, .45), transparent 60%),
+    linear-gradient(180deg, var(--dusk) 0%, #121826 35%, var(--room) 70%);
+}
+
+/* The lamp light, film grain and CRT lines: one cheap fixed layer over everything */
+.lamplight {
+  position: fixed; inset: 0; z-index: 15; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
+    url("../tex/noise.png"),
+    radial-gradient(60% 55% at 32% 42%, rgba(255, 190, 110, .14), rgba(255, 190, 110, 0) 70%),
+    radial-gradient(95% 85% at 35% 45%, rgba(0,0,0,0) 40%, rgba(5, 8, 18, .55) 85%, rgba(5, 8, 18, .75) 100%);
+  background-size: auto, 128px 128px, auto, auto;
+  image-rendering: pixelated;
+}
+@media (max-width: 700px) {
+  .lamplight {
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px),
+      url("../tex/noise.png"),
+      radial-gradient(80% 50% at 40% 45%, rgba(255, 190, 110, .12), rgba(255, 190, 110, 0) 70%),
+      radial-gradient(130% 80% at 45% 45%, rgba(0,0,0,0) 45%, rgba(5, 8, 18, .5) 100%);
+    background-size: auto, 128px 128px, auto, auto;
+  }
+}
+
+.skip {
+  position: absolute; left: 8px; top: -60px; z-index: 50;
+  background: var(--yellow); color: var(--ink); padding: 8px 14px; font-weight: 700;
+}
+.skip:focus { top: 8px; }
+
+/* ---------- Shared bits ---------- */
+.section-title {
+  font-family: var(--f-title); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(2.2rem, 8vw, 4.5rem); line-height: .9; letter-spacing: -.02em;
+  margin: 0;
+  text-shadow: var(--hard-shadow);
+}
+.tape {
+  display: inline-block;
+  font-family: var(--f-body); font-weight: 700; font-size: .78rem;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ink); background: var(--yellow);
+  padding: 5px 12px 4px;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.5);
+  clip-path: polygon(2% 0, 98% 4%, 100% 50%, 97% 100%, 1% 96%, 0 50%);
+  margin: 0;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 12px 22px;
+  font-weight: 700; text-decoration: none; border-radius: 999px;
+  border: 2px solid var(--yellow);
+  transition: transform .25s var(--ease-spring), background-color .2s, color .2s;
+}
+.btn--yellow { background: var(--yellow); color: var(--ink); box-shadow: 3px 3px 0 #000; }
+.btn--ghost { color: var(--text); background: rgba(0,0,0,.35); }
+.btn:hover { transform: translateY(-2px) rotate(-1deg); }
+.btn--ghost:hover { background: var(--yellow); color: var(--ink); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  display: grid; gap: 40px;
+  padding: clamp(28px, 6vw, 80px) var(--pad) clamp(56px, 9vw, 110px);
+  max-width: 1280px; margin: 0 auto;
+  align-items: center;
+}
+.hero > * { min-width: 0; }
+@media (min-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); min-height: 100svh; }
+}
+.lamp-art {
+  position: absolute; z-index: -1; top: -10px; left: max(-60px, calc(50% - 760px));
+  width: clamp(200px, 30vw, 380px); height: auto;
+  filter: drop-shadow(0 30px 60px rgba(255, 190, 110, .25));
+  pointer-events: none;
+}
+.lamp-art__arm { fill: none; stroke: #2a2e34; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.lamp-art__spring { fill: none; stroke: #6c727a; stroke-width: 2; }
+.lamp-art__shine { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 5; stroke-linecap: round; }
+@media (max-width: 859px) { .lamp-art { opacity: .55; left: auto; right: -70px; } }
+
+.hero__title {
+  font-family: var(--f-title); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(2.2rem, 10.4vw, 5.6rem); line-height: .82; letter-spacing: -.035em;
+  margin: 18px 0 20px;
+}
+@media (min-width: 860px) { .hero__title { font-size: min(5.6vw, 4.6rem); } }
+/* Size the title to its own column rather than the whole window, so "STINKBUG"
+   always fits, even on very wide screens where the hero stops growing.
+   (cqi = 1% of the column's width; older browsers use the line above.) */
+.hero__text { container-type: inline-size; }
+@supports (font-size: 1cqi) { .hero__title { font-size: 11cqi; } }
+.hero__title .line { display: block; overflow: hidden; padding: 0 .06em .06em 0; }
+.hero__title .line > span { display: inline-block; text-shadow: 4px 4px 0 #000; }
+.line--yellow { color: var(--yellow); }
+.hero__lede {
+  font-family: var(--f-quiet); font-weight: 300; font-style: italic;
+  font-size: clamp(1.4rem, 3.5vw, 2rem); line-height: 1.2; margin: 0 0 12px;
+}
+.hero__body { max-width: 34em; margin: 0 0 22px; color: #e2dccd; }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* PS2 "press start" */
+.press-start {
+  display: inline-block; margin: 0 0 22px;
+  font-family: var(--f-title); font-weight: 800; text-transform: uppercase; letter-spacing: .18em;
+  font-size: .95rem; text-decoration: none; color: var(--yellow);
+  text-shadow: 2px 2px 0 #000;
+  animation: blink 1.6s steps(1, end) infinite;
+}
+.press-start::before { content: "▶ "; }
+@keyframes blink { 50% { opacity: .15; } }
+
+.hero__card { display: grid; justify-items: center; gap: 18px; perspective: 900px; }
+.tape--note { transform: rotate(2.5deg); background: var(--paper); }
+
+/* The holo card */
+.holo {
+  /* Set by main.js as the pointer moves: rx/ry = tilt, mx/my = where the light hits, o = shine. */
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --o: 0;
+  position: relative;
+  width: min(74vw, 360px);
+  aspect-ratio: 640 / 896;
+  border-radius: 14px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--ry)) rotateY(var(--rx)) rotate(-3deg);
+  box-shadow:
+    0 2px 0 rgba(0,0,0,.4),
+    calc(var(--rx) * -1.2) 34px 46px -16px rgba(0,0,0,.85),
+    0 0 80px -10px rgba(255, 190, 110, .35);
+  transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.holo.is-active { transition: transform .08s linear, box-shadow .08s linear; }
+.holo img { width: 100%; height: 100%; object-fit: cover; }
+.holo__foil, .holo__glare { position: absolute; inset: 0; pointer-events: none; }
+.holo__foil {
+  background:
+    repeating-linear-gradient(115deg,
+      rgba(255, 90, 200, .0) 0%,
+      rgba(255, 90, 200, .55) 6%,
+      rgba(255, 210, 63, .55) 12%,
+      rgba(80, 255, 200, .55) 18%,
+      rgba(90, 140, 255, .55) 24%,
+      rgba(255, 90, 200, .0) 30%);
+  background-size: 300% 300%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: color-dodge;
+  opacity: calc(.18 + var(--o) * .5);
+  transition: opacity .4s;
+}
+.holo__glare {
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,240,200,.6), rgba(255,255,255,0) 45%);
+  mix-blend-mode: overlay;
+  opacity: calc(.2 + var(--o) * .6);
+}
+
+/* ---------- Work ---------- */
+.work { padding: 0 0 clamp(40px, 8vw, 90px); scroll-margin-top: 16px; }
+.work__head, .filters { max-width: 1280px; margin-inline: auto; padding-inline: var(--pad); }
+.work__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+.work__intro { font-family: var(--f-quiet); font-weight: 300; font-style: italic; font-size: 1.25rem; margin: 0; }
+
+/* "On the mat" and the filters stay on screen while you browse the desk.
+   Sticky keeps the bar at the top of the screen; main.js adds the glide (from
+   the middle of the screen up to the top) and lets go of the bar about
+   three-quarters of the way down the desk. */
+.work__bar {
+  position: sticky; top: 0; z-index: 10;
+  padding-top: 14px;
+}
+
+.filters {
+  display: flex; gap: 8px; align-items: center;
+  overflow-x: auto; scrollbar-width: none;
+  padding-top: 6px; padding-bottom: 16px; margin-bottom: 8px;
+  scroll-snap-type: x proximity;
+}
+.filters::-webkit-scrollbar { display: none; }
+.filters__select {
+  flex: none;
+  font-family: var(--f-title); font-weight: 800; font-size: .8rem; text-transform: uppercase;
+  color: var(--yellow); letter-spacing: .08em; margin-right: 4px;
+}
+.chip {
+  flex: none; scroll-snap-align: start;
+  min-height: 44px; padding: 8px 16px;
+  font: 700 .95rem/1 var(--f-body);
+  color: var(--text); background: rgba(0,0,0,.45);
+  border: 2px solid rgba(255,255,255,.4); border-radius: 6px;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s, transform .25s var(--ease-spring);
+}
+.chip:hover { border-color: var(--yellow); }
+.chip[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); box-shadow: 3px 3px 0 #000; }
+.chip[aria-pressed="true"]::before { content: "▶ "; }
+
+/* ---------- The desk in 3D ----------
+   The camera looks down at about 45 degrees. JS keeps the pivot and the
+   vanishing point on the same line of the screen as you scroll, so the
+   camera glides over the desk instead of the desk tipping away. */
+.scene {
+  --tilt: 45deg;
+  position: relative;
+  perspective: 2000px;
+  perspective-origin: 50% var(--py, 0px);
+}
+.table {
+  position: relative;
+  transform-origin: 50% var(--py, 0px);
+  transform: rotateX(var(--tilt));
+  transform-style: preserve-3d;
+  padding: clamp(60px, 9vw, 120px) var(--pad) clamp(90px, 12vw, 160px);
+  background: #c9a777 url("../tex/wood.webp") 0 0 / 512px 512px;
+  box-shadow: inset 0 40px 80px -40px rgba(0,0,0,.6);
+}
+/* the desk's front edge */
+.table::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -26px; height: 26px;
+  background: linear-gradient(#8a6a43, #4d3820);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.desk { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+
+/* the cutting mat */
+.mat {
+  position: absolute;
+  /* top and bottom (rather than a height) make the mat stretch with the desk,
+     so it always reaches past the last file however many there are */
+  top: clamp(40px, 6vw, 80px); bottom: clamp(40px, 6vw, 80px); left: 50%;
+  width: min(92%, 1080px);
+  transform: translateX(-50%) rotate(-1.2deg) translateZ(.5px);
+  border-radius: 10px;
+  background-color: var(--mat);
+  background-image:
+    url("../tex/grime.webp"),
+    linear-gradient(rgba(255, 210, 63, .5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 210, 63, .5) 1px, transparent 1px),
+    linear-gradient(rgba(255, 210, 63, .2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 210, 63, .2) 1px, transparent 1px);
+  background-size: 1024px 1024px, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: 0 0, 29px 29px, 29px 29px, 29px 29px, 29px 29px;
+  box-shadow:
+    inset 0 0 0 3px var(--mat-dark),
+    inset 0 0 0 28px rgba(31, 77, 54, .55),
+    10px 18px 26px rgba(30, 18, 6, .45);
+}
+.mat__ruler { position: absolute; color: var(--yellow); font: 700 9px/1 var(--f-body); overflow: hidden; }
+.mat__ruler--top {
+  top: 4px; left: 30px; right: 30px; height: 22px;
+  background:
+    linear-gradient(90deg, rgba(255,210,63,.9) 1px, transparent 1px) 0 0 / 24px 8px repeat-x,
+    linear-gradient(90deg, rgba(255,210,63,.6) 1px, transparent 1px) 0 0 / 12px 4px repeat-x;
+}
+.mat__ruler--left {
+  top: 30px; bottom: 30px; left: 4px; width: 22px;
+  background:
+    linear-gradient(rgba(255,210,63,.9) 1px, transparent 1px) 0 0 / 8px 24px repeat-y,
+    linear-gradient(rgba(255,210,63,.6) 1px, transparent 1px) 0 0 / 4px 12px repeat-y;
+}
+.mat__ruler span { position: absolute; }
+.mat__ruler--top span { top: 10px; transform: translateX(-50%); }
+.mat__ruler--left span { left: 10px; transform: translateY(-50%); }
+.mat__marks {
+  position: absolute; top: 30px; left: 30px; right: 30px; width: calc(100% - 60px); height: auto;
+  fill: none; stroke: rgba(255, 210, 63, .55); stroke-width: 1.4;
+}
+.mat__lines { stroke-dasharray: 6 6; stroke: rgba(255, 210, 63, .35); }
+.mat__arrows path { fill: rgba(255, 210, 63, .8); stroke: none; }
+.mat__brand {
+  position: absolute; right: 40px; bottom: 34px; margin: 0;
+  max-width: 60%; text-align: right;
+  font: 700 .7rem/1.3 var(--f-body); color: rgba(255, 210, 63, .75);
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.mat__brand b { font-family: var(--f-title); font-size: 1.4rem; text-transform: lowercase; display: block; letter-spacing: -.02em; }
+
+/* bits and bobs left lying about */
+.prop { position: absolute; display: block; transform-style: preserve-3d; filter: drop-shadow(8px 12px 6px rgba(30, 18, 6, .45)); }
+.prop--ruler {
+  top: 6%; left: max(4px, calc(50% - 600px)); width: 30px; height: 560px;
+  transform: rotate(7deg) translateZ(2px);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(180deg, #1d1f22 0 1px, transparent 1px 8px) 0 0 / 9px 100% no-repeat,
+    repeating-linear-gradient(180deg, #1d1f22 0 1px, transparent 1px 40px) 0 0 / 15px 100% no-repeat,
+    linear-gradient(90deg, #8f969c, #e4e8eb 45%, #b5bbc0 60%, #7d8389);
+}
+.prop--pencil {
+  top: 1.5%; right: max(10px, calc(50% - 560px)); width: 260px; height: 12px;
+  transform: rotate(-16deg) translateZ(2px);
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(#ffe27a, #f2b705 55%, #c98d00);
+}
+.prop--pencil::before { /* sharpened tip */
+  content: ""; position: absolute; left: -34px; top: 0; width: 34px; height: 12px;
+  background: linear-gradient(90deg, #2b2b2b 0 22%, #e8c9a0 22%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.prop--pencil::after { /* ferrule + rubber */
+  content: ""; position: absolute; right: -30px; top: 0; width: 30px; height: 12px;
+  background: linear-gradient(90deg, #b9bec2 0 45%, #e9919b 45%);
+  border-radius: 0 3px 3px 0;
+}
+.prop--pencil-b { top: 58%; right: auto; left: max(10px, calc(50% - 640px)); transform: rotate(74deg) translateZ(2px); }
+.prop--knife {
+  top: 34%; right: max(6px, calc(50% - 640px)); width: 190px; height: 24px;
+  transform: rotate(118deg) translateZ(2px);
+  border-radius: 4px;
+  background: linear-gradient(#4a4f55, #22262a 60%, #121416);
+}
+.prop--knife::before { /* blade */
+  content: ""; position: absolute; left: -46px; top: 5px; width: 50px; height: 14px;
+  background: linear-gradient(#f1f3f4, #9aa1a6);
+  clip-path: polygon(0 100%, 30% 0, 100% 0, 100% 100%);
+}
+.prop--knife::after { /* slider */
+  content: ""; position: absolute; left: 40px; top: -4px; width: 22px; height: 8px;
+  background: var(--yellow); border-radius: 2px;
+}
+.prop--print {
+  top: 20%; left: max(6px, calc(50% - 650px)); width: 110px; height: 110px;
+  transform: rotate(-12deg) translateZ(2px);
+  border: 10px solid #8e959b; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.25);
+}
+.prop--print::after {
+  content: ""; position: absolute; left: 70px; top: 40px; width: 110px; height: 80px;
+  border: 9px solid #8e959b; border-radius: 3px;
+  transform: rotate(18deg);
+}
+.prop--board {
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 60, 30, .18) 0 2px, transparent 2px 7px),
+    linear-gradient(#c7a37a, #b08b60);
+}
+.prop--board-a {
+  top: 74%; right: max(0px, calc(50% - 680px)); width: 240px; height: 150px;
+  transform: rotate(-24deg) translateZ(1.5px);
+  clip-path: polygon(4% 10%, 70% 0, 100% 38%, 86% 100%, 12% 84%, 0 40%);
+}
+.prop--board-b {
+  top: 86%; left: max(0px, calc(50% - 660px)); width: 200px; height: 120px;
+  transform: rotate(31deg) translateZ(1.5px);
+  clip-path: polygon(0 0, 100% 12%, 92% 100%, 6% 80%);
+}
+.prop--note {
+  top: 46%; left: max(10px, calc(50% - 620px)); width: 120px; padding: 14px 12px 22px;
+  transform: rotate(-7deg) translateZ(2px);
+  background: #ffe06b; color: #3a2e00;
+  font: 300 italic 1rem/1.15 var(--f-quiet);
+}
+@media (max-width: 760px) {
+  .prop--ruler { height: 380px; width: 24px; }
+  .prop--print, .prop--note { display: none; }
+}
+
+/* my CD player at the top of the desk, playing my mixtape */
+.stereo {
+  position: relative;
+  max-width: 1080px; margin: 0 auto clamp(40px, 7vw, 80px);
+  padding: 0 clamp(30px, 8vw, 90px);
+  display: flex; align-items: flex-end; justify-content: flex-end; gap: clamp(30px, 7vw, 90px);
+  transform-style: preserve-3d;
+}
+
+/* the CD case, lying flat, with a paper label tucked under it */
+.stereo__case {
+  position: relative; margin: 0 0 30px; width: clamp(104px, 20vw, 156px);
+  transform: rotate(-9deg) translateZ(3px);
+  background: rgba(220, 230, 235, .18);
+  padding: 5px; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 12px 18px 14px rgba(25, 14, 4, .5);
+}
+.stereo__case img { display: block; width: 100%; height: auto; image-rendering: auto; }
+.stereo__case figcaption {
+  position: absolute; right: 30%; top: calc(100% + 6px); width: max-content; max-width: 210px;
+  display: grid; gap: 2px;
+  padding: 6px 10px 7px;
+  background: var(--paper); color: var(--ink);
+  font: 400 .8rem/1.2 var(--f-body);
+  box-shadow: 2px 3px 0 rgba(0,0,0,.35);
+  transform: rotate(4deg);
+}
+.stereo__case figcaption b { font: 800 .82rem/1.1 var(--f-title); text-transform: uppercase; letter-spacing: .02em; }
+.stereo__case figcaption a { color: #1f4d36; font-weight: 700; }
+/* the SoundCloud player itself: loaded and working, but kept out of sight
+   (my own buttons and screen do the controlling) */
+.stereo__sc { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; left: 0; top: 0; }
+
+/* The player. Everything inside .stereo__box is drawn flat, then the box is
+   stood up off the desk: rotateX tips it up from its bottom edge (a bit more
+   than the desk's own tilt, so we can see its top), and rotateZ turns it a
+   little so one side shows. --depth is how thick the box is. */
+.stereo__player {
+  --w: clamp(250px, 44vw, 380px);
+  --h: calc(var(--w) * .52);
+  --depth: calc(var(--w) * .3);
+  position: relative; width: var(--w); height: var(--h);
+  transform-style: preserve-3d;
+}
+.stereo__box {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: auto 1fr; gap: 6%; align-items: center;
+  padding: 7%;
+  border-radius: 10px;
+  background: linear-gradient(170deg, #4a5058, #2a2e34 60%, #1d2024);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 -4px 0 rgba(0,0,0,.4);
+  transform-origin: 50% 100%;
+  transform: rotateZ(22deg) rotateX(calc(-1 * (var(--tilt) + 22deg)));
+  transform-style: preserve-3d;
+}
+.stereo__top, .stereo__side { position: absolute; display: block; pointer-events: none; }
+.stereo__top { /* folded back from the top edge */
+  left: 0; right: 0; bottom: 100%; height: var(--depth);
+  background: linear-gradient(#6a7179, #50565d);
+  border-radius: 10px 10px 0 0;
+  transform-origin: 50% 100%; transform: rotateX(90deg);
+}
+.stereo__side { /* folded back from the left edge (the side the camera sees) */
+  top: 0; bottom: 0; right: 100%; width: var(--depth);
+  background: linear-gradient(90deg, #15171a, #3a4047);
+  border-radius: 10px 0 0 10px;
+  transform-origin: 100% 50%; transform: rotateY(-90deg);
+}
+/* its shadow on the desk, cast away from the lamp */
+.stereo__shadow {
+  position: absolute; left: 6%; right: -14%; bottom: -10%; height: 70%;
+  background: radial-gradient(closest-side, rgba(25, 14, 4, .6), rgba(25, 14, 4, 0));
+  transform: translate(10%, -16%) rotate(22deg) translateZ(1px);
+  pointer-events: none;
+}
+
+/* the window with the spinning disc behind it */
+.stereo__window {
+  position: relative; height: calc(var(--h) * .82); aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b0c0e;
+  box-shadow: 0 0 0 4px #15171a, 0 0 0 6px #5c636b, inset 0 0 0 2px #000;
+  cursor: pointer;
+}
+.stereo__disc {
+  position: absolute; inset: 6%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #1b1d20 0 6%, #c9ced2 6.5% 9%, transparent 9.5%),
+    url("../work/mixtape-cover-ps2.webp") center / cover;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.35);
+}
+.stereo__disc::after { /* the silvery rainbow sheen of the disc */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 20deg, rgba(255,255,255,0), rgba(150,220,255,.35), rgba(255,255,255,0) 18%, rgba(255,160,230,.3) 34%, rgba(255,255,255,0) 50%, rgba(170,255,190,.3) 70%, rgba(255,255,255,0) 86%);
+  mix-blend-mode: screen;
+}
+.stereo__glass { /* smoky window glass, which does not spin */
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.4), rgba(255,255,255,0) 34%), rgba(20, 26, 34, .25);
+  pointer-events: none;
+}
+
+/* the right-hand side: brand, screen and play button */
+.stereo__panel { display: grid; gap: 8px; min-width: 0; justify-items: start; }
+.stereo__brand {
+  margin: 0; font: 800 .7rem/1 var(--f-title); letter-spacing: .14em; text-transform: uppercase;
+  color: #c7ccd2;
+}
+.stereo__brand span { color: var(--yellow); }
+.stereo__screen {
+  width: 100%; display: grid; gap: 4px;
+  padding: 7px 8px; border-radius: 4px;
+  background: #0e1a10;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 0 0 2px #0a0b0c;
+  color: #c6ff6e; text-shadow: 0 0 6px rgba(160, 255, 90, .55);
+  font-family: ui-monospace, "Consolas", "Courier New", monospace; font-weight: 700;
+}
+.stereo__lcd {
+  margin: 0; overflow: hidden; white-space: nowrap;
+  font-size: clamp(.72rem, 1.4vw, .9rem); line-height: 1.1; letter-spacing: .03em; text-transform: uppercase;
+}
+.stereo__scroll { display: inline-block; }
+.stereo__time { font-size: clamp(.95rem, 2vw, 1.25rem); line-height: 1; letter-spacing: .06em; }
+.stereo__play {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 0; cursor: pointer;
+  background: var(--yellow); color: var(--ink);
+  box-shadow: 0 4px 0 #9a7a00, 0 5px 8px rgba(0,0,0,.5);
+  transition: transform .15s, box-shadow .15s;
+}
+.stereo__play::before { /* play triangle, or pause bars when playing */
+  content: ""; display: block; margin: 0 auto 0 17px; width: 0; height: 0;
+  border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--ink);
+}
+.stereo__play[aria-pressed="true"]::before {
+  margin: 0 auto; width: 12px; height: 15px; border: 0;
+  background: linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 8px, var(--ink) 8px);
+}
+.stereo__play:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a7a00, 0 2px 3px rgba(0,0,0,.4); }
+.stereo.is-missing .stereo__play { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
+.stereo.is-missing .stereo__window { cursor: default; }
+.stereo__play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.stereo__wire { /* headphone cable trailing off the desk */
+  position: absolute; right: 0; bottom: 18%; width: clamp(30px, 8vw, 90px); height: 60px;
+  border: 3px solid #1a1a1a; border-color: #1a1a1a transparent transparent transparent;
+  border-radius: 50% 50% 0 0; transform: rotate(14deg) translateZ(2px);
+}
+.js-motion .stereo.is-playing .stereo__disc { animation: spin 1.6s linear infinite; }
+.js-motion .stereo.is-playing .stereo__scroll { animation: lcd 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes lcd { to { transform: translateX(-50%); } }
+@media (max-width: 560px) {
+  .stereo { justify-content: center; gap: 10px; padding: 0 12px; }
+  .stereo__case { width: 84px; }
+  .stereo__case figcaption { left: 0; right: auto; max-width: 118px; font-size: .7rem; }
+  .stereo__wire { display: none; }
+  .stereo__brand { display: none; }
+  .stereo__play { width: 40px; height: 40px; }
+  .stereo__play::before { margin-left: 15px; }
+}
+
+/* the files themselves */
+.pieces {
+  position: relative;
+  list-style: none; margin: 0 auto; padding: 0 clamp(30px, 8vw, 90px);
+  max-width: 1080px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(26px, 5vw, 56px) clamp(14px, 3.5vw, 40px);
+  align-items: start;
+  transform-style: preserve-3d;
+}
+@media (min-width: 760px) { .pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1120px) { .pieces { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.piece {
+  /* Each file's own mess, set by main.js: --x/--y nudge, --r turn, --z height off the desk. */
+  --r: -2deg; --x: 0px; --y: 0px; --z: 3px;
+  position: relative;
+  transform-style: preserve-3d;
+  padding-top: 14px; /* room for the file tab */
+}
+.piece[hidden] { display: none; }
+
+/* shadow cast away from the lamp (lamp is up and to the left) */
+.piece__shadow {
+  position: absolute; inset: 22px 6% 4px;
+  background: rgba(25, 14, 4, .6);
+  border-radius: 6px;
+  filter: blur(7px);
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) translate(10px, 12px) translateZ(calc(var(--z) - 1px));
+  transition: transform .45s var(--ease-out), opacity .45s var(--ease-out);
+}
+
+.piece__btn {
+  position: relative; display: block; width: 100%;
+  padding: 7px 7px 9px; border: 0; margin: 0; border-radius: 2px;
+  background: var(--paper); color: var(--ink); text-align: left;
+  font: inherit; cursor: zoom-in;
+  transform-origin: 50% 100%;
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) translateZ(var(--z));
+  transition: transform .45s var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 18px rgba(120, 90, 40, .18);
+}
+/* the file tab */
+.piece__tab {
+  position: absolute; top: -15px; left: 10px; z-index: 1;
+  max-width: 80%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  padding: 3px 9px 2px;
+  background: var(--yellow); color: var(--ink);
+  font: 700 .68rem/1.3 var(--f-body); text-transform: uppercase; letter-spacing: .06em;
+  border-radius: 5px 5px 0 0;
+}
+.piece[data-cat="collab"] .piece__tab { background: var(--paper); }
+.piece[data-cat="3d"] .piece__tab { left: auto; right: 10px; }
+.piece[data-cat="wear"] .piece__tab { left: 30%; }
+
+/* pick it up: the file lifts off the desk and tips toward the camera */
+.piece__btn:hover, .piece__btn:focus-visible {
+  transform: translate(var(--x), var(--y)) rotate(0deg) translateZ(80px) rotateX(-28deg) scale(1.05);
+}
+.piece:has(.piece__btn:hover) .piece__shadow,
+.piece:has(.piece__btn:focus-visible) .piece__shadow {
+  transform: translate(var(--x), var(--y)) translate(24px, 34px) scale(1.06) translateZ(calc(var(--z) - 1px));
+  opacity: .45;
+}
+/* PS2 texture: low-res, dithered, smoothed when scaled up */
+.piece__btn img { width: 100%; background: #d9d1bd; image-rendering: auto; filter: contrast(1.05) saturate(1.05); }
+.piece__more {
+  position: absolute; top: 14px; right: 14px;
+  background: var(--ink); color: var(--yellow);
+  font: 700 .72rem/1 var(--f-body); padding: 5px 7px; border-radius: 999px;
+}
+.piece__label { display: grid; gap: 1px; padding: 7px 2px 0; }
+.piece__title { font-weight: 700; font-size: .95rem; line-height: 1.2; }
+.piece__credit { font-family: var(--f-quiet); font-weight: 300; font-style: italic; font-size: .86rem; color: #3b3b3b; }
+@media (max-width: 520px) {
+  .piece__title { font-size: .85rem; }
+  .piece__credit { font-size: .78rem; }
+  .piece__tab { font-size: .6rem; }
+}
+
+/* ---------- Entrances (only when JS + motion are allowed) ---------- */
+.js-motion .piece { visibility: hidden; }
+.js-motion .piece .piece__btn,
+.js-motion .piece .piece__shadow { transform: translate(var(--x), var(--y)) rotate(calc(var(--r) + 14deg)) translateZ(360px); }
+.js-motion .piece.is-in { visibility: visible; }
+.js-motion .piece.is-in .piece__btn {
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) translateZ(var(--z));
+  transition: transform .8s var(--ease-spring) var(--d, 0ms);
+}
+.js-motion .piece.is-in .piece__shadow {
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) translate(10px, 12px) translateZ(calc(var(--z) - 1px));
+  transition: transform .8s var(--ease-out) var(--d, 0ms);
+}
+.js-motion .piece.is-in.is-settled .piece__btn { transition: transform .45s var(--ease-spring); }
+.js-motion .piece.is-in.is-settled .piece__shadow { transition: transform .45s var(--ease-out), opacity .45s var(--ease-out); }
+.js-motion .piece.is-in.is-settled .piece__btn:hover,
+.js-motion .piece.is-in.is-settled .piece__btn:focus-visible {
+  transform: translate(var(--x), var(--y)) rotate(0deg) translateZ(80px) rotateX(-28deg) scale(1.05);
+}
+.js-motion .piece.is-in.is-settled:has(.piece__btn:hover) .piece__shadow,
+.js-motion .piece.is-in.is-settled:has(.piece__btn:focus-visible) .piece__shadow {
+  transform: translate(var(--x), var(--y)) translate(24px, 34px) scale(1.06) translateZ(calc(var(--z) - 1px));
+}
+
+.js-motion .hero__title .line > span { transform: translateY(105%); }
+.js-motion.is-loaded .hero__title .line > span { transform: none; transition: transform .9s var(--ease-out); }
+.js-motion.is-loaded .hero__title .line + .line > span { transition-delay: .12s; }
+.js-motion .hero__card .holo { opacity: 0; transform: translateY(40px) rotate(-12deg) scale(.92); }
+.js-motion.is-loaded .hero__card .holo {
+  opacity: 1;
+  transform: rotateX(var(--ry)) rotateY(var(--rx)) rotate(-3deg);
+  transition: opacity .6s .25s, transform 1s .25s var(--ease-spring);
+}
+.js-motion.is-loaded .hero__card .holo.is-settled { transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+.js-motion.is-loaded .hero__card .holo.is-active { transition: transform .08s linear, box-shadow .08s linear; }
+
+/* ---------- Follow + footer ---------- */
+.follow { padding: clamp(56px, 9vw, 110px) var(--pad); max-width: 1280px; margin: 0 auto; scroll-margin-top: 16px; }
+.follow__text {
+  font-family: var(--f-quiet); font-weight: 300; font-style: italic;
+  font-size: clamp(1.2rem, 2.6vw, 1.5rem); margin: 10px 0 30px; max-width: 32em;
+}
+.follow { border-top: 2px dashed rgba(255, 210, 63, .3); }
+.follow__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.foot {
+  position: relative; z-index: 16;
+  padding: 28px var(--pad) calc(28px + env(safe-area-inset-bottom));
+  background: #07080a; color: #bdb8ac; font-size: .92rem;
+}
+.foot p { margin: 0 0 6px; max-width: 70ch; }
+.foot__small { font-family: var(--f-quiet); font-weight: 300; font-style: italic; }
+
+/* ---------- Viewer (pick a piece up) ---------- */
+.viewer {
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--text);
+}
+.viewer { overflow-y: auto; overscroll-behavior: contain; }
+/* the desk stays visible, just a little darker */
+.viewer::backdrop { background: rgba(6, 8, 12, .58); }
+
+/* the file's contents, spilled out in front of everything */
+.spill {
+  --h: min(36vh, 300px);
+  min-height: 100%;
+  max-width: 1240px; margin: 0 auto;
+  padding: 70px clamp(16px, 6vw, 80px) calc(90px + env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center;
+  gap: clamp(18px, 3vw, 34px);
+  touch-action: pan-y;
+}
+.spill[data-size="solo"] { --h: min(66vh, 620px); }
+.spill[data-size="few"] { --h: min(48vh, 420px); }
+.spill__item {
+  --r: 0deg;
+  position: relative; flex: none;
+  transform: rotate(var(--r));
+  box-shadow: 0 26px 40px -16px rgba(0,0,0,.85), 0 0 80px -24px rgba(255, 190, 110, .35);
+}
+.spill__note {
+  width: min(330px, 100%);
+  padding: 22px 22px 20px;
+  background: var(--paper); color: var(--ink);
+  background-image: repeating-linear-gradient(transparent 0 27px, rgba(60, 90, 160, .16) 27px 28px);
+}
+.spill__note::before { /* bit of tape holding it */
+  content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 24px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(255, 226, 120, .78);
+}
+.spill__tab { margin: 0 0 8px; font: 700 .72rem/1 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: #6a5a2e; }
+.viewer__title { font-family: var(--f-title); font-weight: 800; text-transform: uppercase; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1; margin: 0 0 10px; overflow-wrap: break-word; }
+.viewer__text { font-family: var(--f-body); font-size: 1rem; line-height: 1.45; margin: 0; }
+.viewer__story { font-family: var(--f-quiet); font-weight: 300; font-size: 1.02rem; line-height: 1.5; margin: 12px 0 0; }
+.viewer__story:empty { display: none; }
+.viewer__credit { margin: 12px 0 0; font-weight: 700; font-size: .92rem; color: #2c5a40; }
+.viewer__credit:empty { display: none; }
+
+.spill__media {
+  padding: 8px 8px 8px; border: 0; margin: 0;
+  background: var(--paper); cursor: zoom-in;
+  transition: transform .3s var(--ease-spring);
+}
+.spill__media:hover, .spill__media:focus-visible { transform: rotate(var(--r)) scale(1.04); z-index: 1; }
+.spill__media:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.spill__media img, .spill__media video {
+  display: block; height: var(--h); width: auto; max-width: min(78vw, 640px); object-fit: cover;
+  background: #222;
+  filter: contrast(1.05) saturate(1.05); /* same punch as the files on the desk */
+}
+/* a picture still on its way: hold a portrait-ish space and pulse gently */
+.spill__media img:not(.is-loaded) {
+  aspect-ratio: 4 / 5;
+  animation: waiting 1.2s ease-in-out infinite alternate;
+}
+@keyframes waiting { to { background: #3a3a3a; } }
+
+/* a YouTube video on the desk: its thumbnail (cropped to 16:9) with a play button */
+.spill__media--tube { position: relative; }
+.spill__media--tube img,
+.spill__media--tube img:not(.is-loaded) { aspect-ratio: 16 / 9; }
+.spill__media--tube::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 64px; height: 44px; margin: -22px 0 0 -32px; border-radius: 12px;
+  background: var(--yellow) no-repeat center / 20px 22px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M0 0l20 11L0 22z' fill='%23111'/%3E%3C/svg%3E");
+  box-shadow: var(--hard-shadow);
+}
+.spill__media--tube { cursor: pointer; }
+
+/* the emptied file stays behind on the desk, faded */
+.piece.is-open .piece__btn img { opacity: .35; transition: opacity .3s; }
+
+/* one item picked up and held close */
+.zoom {
+  position: fixed; inset: 0; z-index: 3;
+  display: grid; place-items: center;
+  padding: 60px 12px calc(20px + env(safe-area-inset-bottom));
+  background: rgba(6, 8, 12, .72);
+  cursor: zoom-out;
+}
+.zoom[hidden] { display: none; }
+.zoom img, .zoom video {
+  max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
+  background: var(--paper); padding: 8px;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.9);
+}
+.zoom video { cursor: auto; }
+.zoom iframe {
+  width: min(100%, 1280px, (100vh - 100px) * 16 / 9); aspect-ratio: 16 / 9; height: auto;
+  border: 8px solid var(--paper); background: #000;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.9);
+}
+
+@media (max-width: 640px) {
+  /* phones: everything stacks into a scroll */
+  .spill { --h: auto; flex-direction: column; flex-wrap: nowrap; align-content: stretch; padding-top: 66px; }
+  .spill { align-items: center; }
+  .spill__note { width: 100%; max-width: 420px; }
+  .spill__media { max-width: 94%; }
+  .spill__media img, .spill__media video { width: auto; height: auto; max-width: 100%; max-height: 68vh; }
+  .spill__media img:not(.is-loaded) { width: min(78vw, 360px); }
+}
+.viewer__close, .viewer__nav {
+  position: fixed; z-index: 4;
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid var(--yellow); background: var(--ink); color: var(--yellow);
+  font: 700 1.6rem/1 var(--f-body); cursor: pointer;
+  display: grid; place-items: center;
+}
+.viewer__close { top: 8px; right: 8px; }
+.viewer__nav { top: 50%; transform: translateY(-50%); }
+.viewer__nav--prev { left: 8px; }
+.viewer__nav--next { right: 8px; }
+@media (max-width: 700px) {
+  .viewer__nav { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; }
+}
+
+/* ---------- Calm mode: no motion, flat desk ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .holo { transform: rotate(-3deg); cursor: default; }
+  .table { transform: none; }
+  .table::after { display: none; }
+  .scene { --tilt: 0deg; } /* the CD player stands up from a flat desk instead */
+}
